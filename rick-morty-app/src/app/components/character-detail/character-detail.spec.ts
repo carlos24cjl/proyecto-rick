@@ -21,3 +21,4 @@ describe('CharacterDetail', () => {
     expect(component).toBeTruthy();
   });
 });
+// comentario sin sentido
