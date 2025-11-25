@@ -1,0 +1,151 @@
+<div class="container mt-4">
+  <!-- Loading Spinner -->
+  @if (loading) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-3 text-muted">Loading character details...</p>
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (error) {
+    <div class="alert alert-danger" role="alert" [@fadeIn]>
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      {{ error }}
+    </div>
+  }
+
+  <!-- Character Detail -->
+  @if (!loading && !error && character) {
+    <div class="row" [@fadeIn]>
+      <div class="col-12 mb-3 d-flex justify-content-between align-items-center">
+        <button class="btn btn-outline-secondary" (click)="goBack()">
+          <i class="bi bi-arrow-left"></i> Back to Characters
+        </button>
+        <div>
+          <button 
+            class="btn btn-outline-danger me-2"
+            (click)="toggleFavorite()"
+            [class.active]="isFavorite()">
+            <i class="bi" [ngClass]="isFavorite() ? 'bi-heart-fill' : 'bi-heart'"></i>
+            {{ isFavorite() ? 'Remove from' : 'Add to' }} Favorites
+          </button>
+          <button class="btn btn-outline-primary" (click)="shareCharacter()">
+            <i class="bi bi-share"></i> Share
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Character Image -->
+      <div class="col-md-4 mb-4">
+        <div class="card character-image-card">
+          <div class="image-wrapper">
+            <img [src]="character.image" [alt]="character.name" class="card-img-top character-image">
+            <div class="status-overlay">
+              <span class="badge status-badge" [ngClass]="getStatusBadgeClass(character.status)">
+                <i class="bi me-1" [ngClass]="getStatusIcon(character.status)"></i>
+                {{ character.status }}
+              </span>
+            </div>
+          </div>
+          <div class="card-body text-center">
+            <div class="stats-row">
+              <div class="stat-item">
+                <i class="bi bi-film"></i>
+                <strong>{{ character.episode.length }}</strong>
+                <small>Episodes</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Character Info -->
+      <div class="col-md-8">
+        <div class="card">
+          <div class="card-body">
+            <h1 class="card-title mb-4">{{ character.name }}</h1>
+            
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <h6 class="text-muted">Species</h6>
+                <p class="lead">{{ character.species }}</p>
+              </div>
+              <div class="col-md-6">
+                <h6 class="text-muted">Gender</h6>
+                <p class="lead">{{ character.gender }}</p>
+              </div>
+            </div>
+
+            @if (character.type) {
+              <div class="mb-3">
+                <h6 class="text-muted">Type</h6>
+                <p class="lead">{{ character.type }}</p>
+              </div>
+            }
+
+            <div class="mb-3">
+              <h6 class="text-muted">
+                <i class="bi bi-geo-alt-fill"></i> Current Location
+              </h6>
+              <p class="lead">{{ character.location.name }}</p>
+            </div>
+
+            <div class="mb-3">
+              <h6 class="text-muted">
+                <i class="bi bi-globe"></i> Origin
+              </h6>
+              <p class="lead">{{ character.origin.name }}</p>
+            </div>
+
+            <div class="mb-3">
+              <h6 class="text-muted">
+                <i class="bi bi-film"></i> Number of Episodes
+              </h6>
+              <p class="lead">{{ character.episode.length }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Episodes -->
+        @if (episodes.length > 0) {
+          <div class="card mt-4 episodes-card">
+            <div class="card-header bg-gradient">
+              <h5 class="mb-0 text-white">
+                <i class="bi bi-film me-2"></i>
+                Featured Episodes (First 10)
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="list-group list-group-flush" [@listAnimation]="episodes.length">
+                @for (episode of episodes; track episode.id) {
+                  <div class="list-group-item episode-item">
+                    <div class="d-flex w-100 justify-content-between align-items-center">
+                      <div>
+                        <h6 class="mb-1 episode-title">{{ episode.name }}</h6>
+                        <small class="text-muted">
+                          <i class="bi bi-calendar-event me-1"></i>
+                          {{ episode.air_date }}
+                        </small>
+                      </div>
+                      <span class="badge bg-primary episode-badge">{{ episode.episode }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+              @if (character.episode.length > 10) {
+                <div class="text-center mt-3 text-muted">
+                  <small>And {{ character.episode.length - 10 }} more episodes...</small>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

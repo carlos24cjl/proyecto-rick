@@ -1,0 +1,199 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="gradient-text">Rick and Morty Characters</h1>
+    <div>
+      <button 
+        class="btn btn-outline-danger me-2" 
+        (click)="toggleFavoritesView()"
+        [class.active]="showFavoritesOnly">
+        <i class="bi bi-heart-fill"></i> 
+        Favorites ({{ favoritesService.favorites().length }})
+      </button>
+      <button 
+        class="btn btn-outline-primary" 
+        (click)="showFilters = !showFilters">
+        <i class="bi bi-funnel-fill"></i> Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Advanced Filters -->
+  @if (showFilters) {
+    <div class="card mb-4 filter-card">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Status</label>
+            <select class="form-select" [(ngModel)]="statusFilter" (change)="applyFilters()">
+              <option value="">All</option>
+              <option value="alive">Alive</option>
+              <option value="dead">Dead</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Species</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              [(ngModel)]="speciesFilter"
+              (keyup.enter)="applyFilters()"
+              placeholder="e.g., Human, Alien">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Gender</label>
+            <select class="form-select" [(ngModel)]="genderFilter" (change)="applyFilters()">
+              <option value="">All</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="genderless">Genderless</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <button class="btn btn-danger w-100" (click)="clearFilters()">
+              <i class="bi bi-x-circle"></i> Clear All
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Search Bar -->
+  @if (!showFavoritesOnly) {
+    <div class="row mb-4">
+      <div class="col-md-8 offset-md-2">
+        <div class="input-group input-group-lg">
+          <input 
+            type="text" 
+            class="form-control" 
+            placeholder="Search character by name..." 
+            [(ngModel)]="searchName"
+            (keyup.enter)="onSearch()">
+          <button class="btn btn-primary" type="button" (click)="onSearch()">
+            <i class="bi bi-search"></i> Search
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Loading Skeletons -->
+  @if (loading) {
+    <div class="row g-4" [@listAnimation]="characters.length">
+      @for (i of [1,2,3,4,5,6,7,8]; track i) {
+        <app-character-skeleton />
+      }
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (error && !loading) {
+    <div class="alert alert-warning text-center" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      {{ error }}
+      <button class="btn btn-link" (click)="clearFilters()">Clear filters and try again</button>
+    </div>
+  }
+
+  <!-- Characters Grid -->
+  @if (!loading && !error && characters.length > 0) {
+    <div class="row g-4" [@listAnimation]="characters.length">
+      @for (character of characters; track character.id) {
+        <div class="col-md-6 col-lg-4 col-xl-3">
+          <div class="card h-100 character-card">
+            <div class="image-container">
+              <img [src]="character.image" [alt]="character.name" class="card-img-top">
+              <button 
+                class="btn btn-favorite"
+                (click)="toggleFavorite(character, $event)"
+                [class.is-favorite]="isFavorite(character.id)"
+                [attr.aria-label]="isFavorite(character.id) ? 'Remove from favorites' : 'Add to favorites'">
+                <i class="bi" [ngClass]="isFavorite(character.id) ? 'bi-heart-fill' : 'bi-heart'"></i>
+              </button>
+            </div>
+            <div class="card-body">
+              <h5 class="card-title text-truncate" [title]="character.name">{{ character.name }}</h5>
+              <div class="mb-2">
+                <span class="badge" [ngClass]="getStatusBadgeClass(character.status)">
+                  <i class="bi bi-circle-fill me-1" style="font-size: 0.6rem;"></i>
+                  {{ character.status }}
+                </span>
+                <span class="badge bg-info ms-2">{{ character.species }}</span>
+                @if (character.type) {
+                  <span class="badge bg-secondary ms-2">{{ character.type }}</span>
+                }
+              </div>
+              <p class="card-text mb-1 text-truncate">
+                <small class="text-muted">
+                  <i class="bi bi-geo-alt-fill"></i> {{ character.location.name }}
+                </small>
+              </p>
+              <p class="card-text text-truncate">
+                <small class="text-muted">
+                  <i class="bi bi-globe2"></i> {{ character.origin.name }}
+                </small>
+              </p>
+            </div>
+            <div class="card-footer bg-transparent">
+              <a [routerLink]="['/character', character.id]" class="btn btn-sm btn-outline-primary w-100">
+                <i class="bi bi-eye"></i> View Details
+              </a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Enhanced Pagination -->
+    @if (!showFavoritesOnly) {
+      <nav aria-label="Characters pagination" class="mt-5">
+        <ul class="pagination justify-content-center flex-wrap">
+          <li class="page-item" [class.disabled]="currentPage === 1">
+            <a class="page-link" (click)="goToPage(1)" [class.disabled]="currentPage === 1">
+              <i class="bi bi-chevron-bar-left"></i>
+            </a>
+          </li>
+          <li class="page-item" [class.disabled]="currentPage === 1">
+            <a class="page-link" (click)="previousPage()">
+              <i class="bi bi-chevron-left"></i> Previous
+            </a>
+          </li>
+          
+          @for (page of getPaginationArray(); track page) {
+            <li class="page-item" [class.active]="currentPage === page">
+              <a class="page-link" (click)="goToPage(page)">{{ page }}</a>
+            </li>
+          }
+          
+          <li class="page-item" [class.disabled]="currentPage === totalPages">
+            <a class="page-link" (click)="nextPage()">
+              Next <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+          <li class="page-item" [class.disabled]="currentPage === totalPages">
+            <a class="page-link" (click)="goToPage(totalPages)">
+              <i class="bi bi-chevron-bar-right"></i>
+            </a>
+          </li>
+        </ul>
+        <p class="text-center text-muted">
+          Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong>
+        </p>
+      </nav>
+    }
+  }
+
+  <!-- Empty Favorites -->
+  @if (showFavoritesOnly && characters.length === 0 && !loading) {
+    <div class="text-center py-5">
+      <i class="bi bi-heart display-1 text-muted"></i>
+      <h3 class="mt-3">No favorites yet</h3>
+      <p class="text-muted">Start adding characters to your favorites!</p>
+      <button class="btn btn-primary" (click)="toggleFavoritesView()">
+        Browse Characters
+      </button>
+    </div>
+  }
+</div>

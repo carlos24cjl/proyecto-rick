@@ -1,0 +1,167 @@
+<div class="container mt-4 episodes-container" [@fadeInUp]>
+  <div class="text-center mb-5">
+    <h1 class="display-4 fw-bold gradient-title mb-3">
+      <i class="bi bi-film me-3"></i>Episodes Guide
+    </h1>
+    <p class="lead text-muted">Explore all episodes from every season of Rick and Morty</p>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section card shadow-sm mb-4" [@fadeInUp]>
+    <div class="card-body p-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label fw-bold">
+            <i class="bi bi-search me-2"></i>Search Episodes
+          </label>
+          <input 
+            type="text" 
+            class="form-control form-control-lg" 
+            placeholder="Search by name or code (e.g., S01E01)..."
+            [(ngModel)]="searchTerm"
+            (input)="onSearchChange()">
+        </div>
+        
+        <div class="col-md-4">
+          <label class="form-label fw-bold">
+            <i class="bi bi-tv me-2"></i>Filter by Season
+          </label>
+          <select 
+            class="form-select form-select-lg" 
+            [(ngModel)]="selectedSeason"
+            (change)="onSeasonChange()">
+            <option value="">All Seasons</option>
+            @for (season of seasons; track season) {
+              <option [value]="season">Season {{ season }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <button 
+            class="btn btn-outline-secondary btn-lg w-100"
+            (click)="clearFilters()"
+            [disabled]="!searchTerm && !selectedSeason">
+            <i class="bi bi-x-circle me-2"></i>Clear Filters
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <small class="text-muted">
+          <i class="bi bi-info-circle me-1"></i>
+          Showing {{ filteredEpisodes.length }} of {{ episodes.length }} episodes
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  @if (loading) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-primary" style="width: 4rem; height: 4rem;" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-4 fs-5 text-muted">Loading episodes...</p>
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (error) {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      {{ error }}
+      <button type="button" class="btn-close" (click)="error = ''" aria-label="Close"></button>
+    </div>
+  }
+
+  <!-- No Results -->
+  @if (!loading && !error && filteredEpisodes.length === 0) {
+    <div class="text-center my-5 py-5">
+      <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+      <h3 class="text-muted">No episodes found</h3>
+      <p class="text-muted">Try adjusting your filters</p>
+      <button class="btn btn-primary mt-3" (click)="clearFilters()">
+        <i class="bi bi-arrow-clockwise me-2"></i>Reset Filters
+      </button>
+    </div>
+  }
+
+  <!-- Episodes Grid -->
+  @if (!loading && !error && filteredEpisodes.length > 0) {
+    <div class="row g-4" [@staggerCards]="filteredEpisodes.length">
+      @for (episode of filteredEpisodes; track episode.id) {
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 episode-card">
+            <div class="card-header-custom" [ngClass]="'bg-' + getSeasonBadgeClass(getSeasonFromEpisode(episode.episode))">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="episode-code">{{ episode.episode }}</span>
+                <span class="season-badge">
+                  Season {{ getSeasonFromEpisode(episode.episode) }}
+                </span>
+              </div>
+            </div>
+            <div class="card-body">
+              <h5 class="card-title fw-bold mb-3">{{ episode.name }}</h5>
+              
+              <div class="episode-details">
+                <div class="detail-item">
+                  <i class="bi bi-calendar-event text-primary"></i>
+                  <span class="ms-2">{{ episode.air_date }}</span>
+                </div>
+                
+                <div class="detail-item">
+                  <i class="bi bi-hash text-success"></i>
+                  <span class="ms-2">Episode {{ getEpisodeNumber(episode.episode) }}</span>
+                </div>
+                
+                <div class="detail-item">
+                  <i class="bi bi-people-fill text-info"></i>
+                  <span class="ms-2">{{ episode.characters.length }} characters</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent border-0">
+              <div class="d-grid gap-2">
+                <button class="btn btn-outline-primary" disabled>
+                  <i class="bi bi-eye me-2"></i>View Details
+                  <span class="badge bg-secondary ms-2">Soon</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Episodes pagination" class="mt-5">
+      <ul class="pagination justify-content-center pagination-lg">
+        <li class="page-item" [class.disabled]="currentPage === 1">
+          <a class="page-link" (click)="previousPage()" tabindex="-1">
+            <i class="bi bi-chevron-left"></i> Previous
+          </a>
+        </li>
+        
+        @for (page of [].constructor(totalPages > 5 ? 5 : totalPages); track $index; let i = $index) {
+          @let pageNum = currentPage <= 3 ? i + 1 : (currentPage >= totalPages - 2 ? totalPages - 4 + i : currentPage - 2 + i);
+          @if (pageNum > 0 && pageNum <= totalPages) {
+            <li class="page-item" [class.active]="currentPage === pageNum">
+              <a class="page-link" (click)="goToPage(pageNum)">{{ pageNum }}</a>
+            </li>
+          }
+        }
+        
+        <li class="page-item" [class.disabled]="currentPage === totalPages">
+          <a class="page-link" (click)="nextPage()">
+            Next <i class="bi bi-chevron-right"></i>
+          </a>
+        </li>
+      </ul>
+      <p class="text-center text-muted mt-3">
+        <i class="bi bi-info-circle me-1"></i>
+        Page {{ currentPage }} of {{ totalPages }}
+      </p>
+    </nav>
+  }
+</div>

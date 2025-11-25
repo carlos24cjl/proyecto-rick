@@ -1,0 +1,142 @@
+.character-image-card {
+  border: none;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transition: transform 0.3s ease;
+}
+
+.character-image-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+}
+
+.image-wrapper {
+  position: relative;
+  overflow: hidden;
+}
+
+.character-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.character-image-card:hover .character-image {
+  transform: scale(1.05);
+}
+
+.status-overlay {
+  position: absolute;
+  bottom: 15px;
+  left: 15px;
+  right: 15px;
+  display: flex;
+  justify-content: center;
+}
+
+.status-badge {
+  font-size: 1.1rem;
+  padding: 0.5rem 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-around;
+  padding: 0.5rem 0;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.stat-item i {
+  font-size: 1.5rem;
+  color: #7702FF;
+}
+
+.stat-item strong {
+  font-size: 1.25rem;
+  color: #2d3748;
+}
+
+.stat-item small {
+  color: #718096;
+  font-size: 0.75rem;
+}
+
+.card {
+  border: none;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.episodes-card .card-header {
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+}
+
+.bg-gradient {
+  background: linear-gradient(135deg, #7702FF 0%, #CC26D5 100%);
+}
+
+.episode-item {
+  border: none;
+  border-bottom: 1px solid #f0f0f0;
+  padding: 1rem;
+  transition: all 0.2s ease;
+}
+
+.episode-item:hover {
+  background-color: #f8f9fa;
+  transform: translateX(5px);
+}
+
+.episode-item:last-child {
+  border-bottom: none;
+}
+
+.episode-title {
+  color: #2d3748;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.episode-badge {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.8rem;
+  font-weight: 600;
+}
+
+h6.text-muted {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+  letter-spacing: 1px;
+}
+
+.btn-outline-danger.active {
+  background-color: #dc3545;
+  color: white;
+}
+
+.btn {
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}

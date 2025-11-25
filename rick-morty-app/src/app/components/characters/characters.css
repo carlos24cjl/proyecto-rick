@@ -1,0 +1,129 @@
+.character-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  border: none;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.character-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+.card-img-top {
+  height: 250px;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.character-card:hover .card-img-top {
+  transform: scale(1.05);
+}
+
+.image-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-favorite {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: #dc3545;
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.btn-favorite:hover {
+  background: white;
+  transform: scale(1.1);
+}
+
+.btn-favorite.is-favorite {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-favorite.is-favorite:hover {
+  background: #bb2d3b;
+}
+
+.pagination .page-link {
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-radius: 8px;
+  margin: 0 3px;
+}
+
+.pagination .page-link:hover:not(.disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.badge {
+  font-size: 0.85rem;
+  padding: 0.35em 0.65em;
+  font-weight: 500;
+}
+
+.filter-card {
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gradient-text {
+  background: linear-gradient(90deg, #FF41F8, #CC26D5, #7702FF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: bold;
+}
+
+.btn-outline-danger.active {
+  background-color: #dc3545;
+  color: white;
+}
+
+.form-select, .form-control {
+  border-radius: 8px;
+  border: 1.5px solid #dee2e6;
+  transition: all 0.2s ease;
+}
+
+.form-select:focus, .form-control:focus {
+  border-color: #7702FF;
+  box-shadow: 0 0 0 0.2rem rgba(119, 2, 255, 0.15);
+}
+
+.card-title {
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.input-group-lg .form-control {
+  font-size: 1.1rem;
+}
